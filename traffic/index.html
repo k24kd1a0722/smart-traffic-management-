@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart AI Traffic Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent: #38bdf8;
+            --border: rgba(255, 255, 255, 0.1);
+            
+            --green-light: #22c55e;
+            --red-light: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.05), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(34, 197, 94, 0.05), transparent 25%);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .view-section {
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-morphism {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+            font-weight: 800;
+        }
+
+        /* Upload Screen */
+        .upload-container {
+            max-width: 800px;
+            margin: auto;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .upload-container h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px dashed var(--accent);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .upload-card:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .upload-card h3 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .file-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .file-label input {
+            display: none;
+        }
+
+        .file-placeholder {
+            font-size: 0.9rem;
+            color: var(--accent);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .primary-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Dashboard Screen */
+        #dashboard-screen {
+            padding: 1rem 2rem;
+        }
+
+        .glass-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .glass-header h1 {
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            background: rgba(34, 197, 94, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: var(--green-light);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .pulse {
+            width: 10px;
+            height: 10px;
+            background-color: var(--green-light);
+            border-radius: 50%;
+            animation: pulseActive 1.5s infinite;
+        }
+
+        @keyframes pulseActive {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            flex: 1;
+        }
+
+        .lane-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .lane-header {
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .lane-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .light-container {
+            background: #222;
+            padding: 4px;
+            border-radius: 20px;
+            border: 1px solid #444;
+        }
+
+        .traffic-light {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .red {
+            background-color: var(--red-light);
+            box-shadow: 0 0 10px var(--red-light);
+        }
+
+        .green {
+            background-color: var(--green-light);
+            box-shadow: 0 0 15px var(--green-light);
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .video-container img[src]:not([src=""]) + .video-overlay {
+            display: none;
+        }
+
+        .stats-panel {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.8rem;
+            gap: 0.8rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.6rem;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .emg-box {
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.05); /* Enhance visual prominence */
+        }
+
+        .emg-box .stat-val {
+            color: #fca5a5;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            color: var(--red-light);
+            margin-top: 15px;
+            min-height: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="upload-screen" class="view-section active">
+        <div class="upload-container glass-morphism">
+            <h1 class="glow-text">AI Traffic Management Setup</h1>
+            <p class="subtitle">Upload overhead traffic feeds to initialize real-time vehicle analytics and intelligent signal routing.</p>
+            
+            <form id="upload-form">
+                <div class="upload-grid">
+                    <div class="upload-card">
+                        <h3>Lane 1 (North)</h3>
+                        <label class="file-label">
+                            <input type="file" id="video1" name="video1" accept="video/mp4,video/x-m4v,video/*,video/avi" required>
+                            <span class="file-placeholder">Select Video</span>
+                        </label>
+                    </div>
+                    <div class="upload-card">
+                        <h3>Lane 2 (East)</h3>
+                        <label class="file-label">
+                            <input type="file" id="video2" name="video2" accept="video/mp4,video/x-m4v,video/*,video/avi" required>
+                            <span class="file-placeholder">Select Video</span>
+                        </label>
+                    </div>
+                    <div class="upload-card">
+                        <h3>Lane 3 (South)</h3>
+                        <label class="file-label">
+                            <input type="file" id="video3" name="video3" accept="video/mp4,video/x-m4v,video/*,video/avi" required>
+                            <span class="file-placeholder">Select Video</span>
+                        </label>
+                    </div>
+                    <div class="upload-card">
+                        <h3>Lane 4 (West)</h3>
+                        <label class="file-label">
+                            <input type="file" id="video4" name="video4" accept="video/mp4,video/x-m4v,video/*,video/avi" required>
+                            <span class="file-placeholder">Select Video</span>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" id="start-btn" class="primary-btn">Initialize System &rarr;</button>
+            </form>
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                Initializing AI engine models...
+            </div>
+            <div id="error-message" class="error-msg"></div>
+        </div>
+    </div>
+
+    <div id="dashboard-screen" class="view-section hidden">
+        <header class="glass-header">
+            <div>
+                <h1 class="glow-text">Live Intersection Analytics</h1>
+            </div>
+            <div class="system-status">
+                <span class="pulse"></span> Active Surveillance Engine
+            </div>
+        </header>
+
+        <section class="dashboard-grid">
+            <!-- Lane 1 -->
+            <div class="lane-card glass-morphism" id="lane-card-1">
+                <div class="lane-header">
+                    <h2>Lane 1 (North)</h2>
+                    <div class="light-container">
+                        <div class="traffic-light red" id="light-1"></div>
+                    </div>
+                </div>
+                <div class="video-container">
+                    <img id="stream-1" src="" alt="Live Feed 1">
+                    <div class="video-overlay">AI Analyzing...</div>
+                </div>
+                <div class="stats-panel">
+                    <div class="stat-box"><div class="stat-val" id="count-v-1">0</div><div class="stat-label">Vehicles</div></div>
+                    <div class="stat-box"><div class="stat-val" id="count-p-1">0</div><div class="stat-label">Pedestrians</div></div>
+                    <div class="stat-box emg-box"><div class="stat-val" id="count-e-1">0</div><div class="stat-label">Emergency</div></div>
+                </div>
+            </div>
+
+            <!-- Lane 2 -->
+            <div class="lane-card glass-morphism" id="lane-card-2">
+                <div class="lane-header">
+                    <h2>Lane 2 (East)</h2>
+                    <div class="light-container">
+                        <div class="traffic-light red" id="light-2"></div>
+                    </div>
+                </div>
+                <div class="video-container">
+                    <img id="stream-2" src="" alt="Live Feed 2">
+                    <div class="video-overlay">AI Analyzing...</div>
+                </div>
+                <div class="stats-panel">
+                    <div class="stat-box"><div class="stat-val" id="count-v-2">0</div><div class="stat-label">Vehicles</div></div>
+                    <div class="stat-box"><div class="stat-val" id="count-p-2">0</div><div class="stat-label">Pedestrians</div></div>
+                    <div class="stat-box emg-box"><div class="stat-val" id="count-e-2">0</div><div class="stat-label">Emergency</div></div>
+                </div>
+            </div>
+
+            <!-- Lane 3 -->
+            <div class="lane-card glass-morphism" id="lane-card-3">
+                <div class="lane-header">
+                    <h2>Lane 3 (South)</h2>
+                    <div class="light-container">
+                        <div class="traffic-light red" id="light-3"></div>
+                    </div>
+                </div>
+                <div class="video-container">
+                    <img id="stream-3" src="" alt="Live Feed 3">
+                    <div class="video-overlay">AI Analyzing...</div>
+                </div>
+                <div class="stats-panel">
+                    <div class="stat-box"><div class="stat-val" id="count-v-3">0</div><div class="stat-label">Vehicles</div></div>
+                    <div class="stat-box"><div class="stat-val" id="count-p-3">0</div><div class="stat-label">Pedestrians</div></div>
+                    <div class="stat-box emg-box"><div class="stat-val" id="count-e-3">0</div><div class="stat-label">Emergency</div></div>
+                </div>
+            </div>
+
+            <!-- Lane 4 -->
+            <div class="lane-card glass-morphism" id="lane-card-4">
+                <div class="lane-header">
+                    <h2>Lane 4 (West)</h2>
+                    <div class="light-container">
+                        <div class="traffic-light red" id="light-4"></div>
+                    </div>
+                </div>
+                <div class="video-container">
+                    <img id="stream-4" src="" alt="Live Feed 4">
+                    <div class="video-overlay">AI Analyzing...</div>
+                </div>
+                <div class="stats-panel">
+                    <div class="stat-box"><div class="stat-val" id="count-v-4">0</div><div class="stat-label">Vehicles</div></div>
+                    <div class="stat-box"><div class="stat-val" id="count-p-4">0</div><div class="stat-label">Pedestrians</div></div>
+                    <div class="stat-box emg-box"><div class="stat-val" id="count-e-4">0</div><div class="stat-label">Emergency</div></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('input[type="file"]').forEach(input => {
+                input.addEventListener('change', function() {
+                    const fileName = this.files[0] ? this.files[0].name : 'Select Video';
+                    this.nextElementSibling.textContent = fileName;
+                });
+            });
+
+            const uploadForm = document.getElementById('upload-form');
+            const uploadScreen = document.getElementById('upload-screen');
+            const dashboardScreen = document.getElementById('dashboard-screen');
+            const loadingDiv = document.getElementById('loading');
+            const errorMsg = document.getElementById('error-message');
+            const startBtn = document.getElementById('start-btn');
+            
+            let pollingInterval = null;
+
+            uploadForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const file1 = document.getElementById('video1').files[0];
+                const file2 = document.getElementById('video2').files[0];
+                const file3 = document.getElementById('video3').files[0];
+                const file4 = document.getElementById('video4').files[0];
+
+                if (!file1 || !file2 || !file3 || !file4) {
+                    errorMsg.textContent = "Please select 4 video files.";
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('video1', file1);
+                formData.append('video2', file2);
+                formData.append('video3', file3);
+                formData.append('video4', file4);
+
+                startBtn.disabled = true;
+                loadingDiv.classList.remove('hidden');
+                errorMsg.textContent = '';
+
+                try {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        uploadScreen.classList.remove('active');
+                        uploadScreen.classList.add('hidden');
+                        
+                        dashboardScreen.classList.remove('hidden');
+                        dashboardScreen.classList.add('active');
+
+                        document.getElementById('stream-1').src = '/video_feed/1';
+                        document.getElementById('stream-2').src = '/video_feed/2';
+                        document.getElementById('stream-3').src = '/video_feed/3';
+                        document.getElementById('stream-4').src = '/video_feed/4';
+
+                        startPollingStatus();
+                    } else {
+                        errorMsg.textContent = data.error || 'Server error occurred.';
+                        startBtn.disabled = false;
+                        loadingDiv.classList.add('hidden');
+                    }
+                } catch (err) {
+                    errorMsg.textContent = 'Failed to connect to the server. Ensure the backend is running.';
+                    startBtn.disabled = false;
+                    loadingDiv.classList.add('hidden');
+                }
+            });
+
+            function startPollingStatus() {
+                if (pollingInterval) clearInterval(pollingInterval);
+                
+                pollingInterval = setInterval(async () => {
+                    try {
+                        const res = await fetch('/api/status');
+                        if (res.ok) {
+                            const data = await res.json();
+                            updateDashboardUI(data);
+                        }
+                    } catch (err) {
+                        console.error('Error fetching status:', err);
+                    }
+                }, 1000); 
+            }
+
+            function updateDashboardUI(data) {
+                if (!data || !data.counts) return;
+                
+                const activeGreen = data.active_green_lane;
+
+                for (let i = 1; i <= 4; i++) {
+                    const laneIdStr = String(i);
+                    const light = document.getElementById(`light-${i}`);
+                    
+                    if (activeGreen === laneIdStr) {
+                        light.className = 'traffic-light green';
+                    } else {
+                        light.className = 'traffic-light red';
+                    }
+                    
+                    if (data.counts[laneIdStr]) {
+                        document.getElementById(`count-v-${i}`).textContent = data.counts[laneIdStr].vehicles;
+                        document.getElementById(`count-p-${i}`).textContent = data.counts[laneIdStr].pedestrians;
+                        document.getElementById(`count-e-${i}`).textContent = data.counts[laneIdStr].emergency;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
